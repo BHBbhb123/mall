@@ -1,0 +1,64 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: mall-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 10000  # 连接超时10秒
+        response-timeout: 30s   # 响应超时30秒
+      routes:
+        # 后台管理系统路由
+        - id: mall-admin
+          uri: http://localhost:8080
+          predicates:
+            - Path=/admin/**
+          filters:
+            - StripPrefix=1
+        
+        # 前台商城系统路由
+        - id: mall-portal
+          uri: http://localhost:8085
+          predicates:
+            - Path=/app/**
+          filters:
+            - StripPrefix=1
+        
+        # 商品搜索系统路由
+        - id: mall-search
+          uri: http://localhost:8081
+          predicates:
+            - Path=/search/**
+          filters:
+            - StripPrefix=1
+      
+      # 全局CORS配置 - 允许所有跨域请求
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: false
+            maxAge: 86400
+
+  data:
+    mongodb:
+      uri: mongodb://newUser:newPassword@localhost:33333/accesslog?authSource=admin
+
+# 日志配置
+logging:
+  level:
+    root: info
+    org.springframework.cloud.gateway: debug
+    org.springframework.web.reactive: debug
+    com.macro.mall.gateway: debug
+
+# 监控端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
